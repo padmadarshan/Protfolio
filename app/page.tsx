@@ -2,7 +2,7 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { ScrollProgress } from "@/components/animations/ScrollProgress";
 import { SignalPath } from "@/components/animations/SignalPath";
 import { CustomCursor } from "@/components/animations/CustomCursor";
-import { MotionToggle } from "@/components/animations/MotionToggle";
+import { SectionConnector } from "@/components/animations/SectionConnector";
 import { About } from "@/components/sections/About";
 import { Education } from "@/components/sections/Education";
 import { Certificates } from "@/components/sections/Certificates";
@@ -19,16 +19,20 @@ export default function HomePage() {
       <SignalPath />
       <Navbar />
 
-      {/* Exactly seven main content sections */}
+      {/* Exactly seven main content sections linked by Architecture Signal Transitions */}
       <About />
+      <SectionConnector variant="about-education" />
       <Education />
+      <SectionConnector variant="education-certificates" />
       <Certificates />
+      <SectionConnector variant="certificates-projects" />
       <Projects />
+      <SectionConnector variant="projects-skills" />
       <Skills />
+      <SectionConnector variant="skills-hobbies" />
       <Hobbies />
+      <SectionConnector variant="hobbies-contact" />
       <Contact />
-
-      <MotionToggle />
     </main>
   );
 }

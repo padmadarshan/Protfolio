@@ -2,15 +2,18 @@
 
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, Pause, Play, X } from "lucide-react";
 import { NAV_ITEMS, SITE_CONFIG } from "@/data/portfolio";
 import { EASE_SIGNATURE } from "@/lib/animations";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "@/components/navigation/BrandLogo";
 
 interface MobileMenuProps {
   isOpen: boolean;
   activeId: string;
   hasResume: boolean;
+  motionPaused: boolean;
+  onToggleMotion: () => void;
   onClose: () => void;
   onNavigate: (id: string) => void;
 }
@@ -19,6 +22,8 @@ export function MobileMenu({
   isOpen,
   activeId,
   hasResume,
+  motionPaused,
+  onToggleMotion,
   onClose,
   onNavigate,
 }: MobileMenuProps) {
@@ -48,9 +53,13 @@ export function MobileMenu({
         >
           {/* Header */}
           <div className="flex h-16 items-center justify-between px-5 border-b border-blueprint-border/70">
-            <span className="font-display text-xl font-bold tracking-tight text-navy">
-              PD<span className="text-indigo-brand">.</span>
-            </span>
+            <BrandLogo
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                onClose();
+              }}
+            />
             <button
               type="button"
               onClick={onClose}
@@ -74,7 +83,7 @@ export function MobileMenu({
                   exit={{ opacity: 0, x: -10 }}
                   transition={{
                     duration: 0.35,
-                    delay: idx * 0.045,
+                    delay: idx * 0.04,
                     ease: EASE_SIGNATURE,
                   }}
                   onClick={() => {
@@ -99,16 +108,36 @@ export function MobileMenu({
 
           {/* Footer actions */}
           <div className="border-t border-blueprint-border/70 px-6 py-6 space-y-4">
-            {hasResume && (
-              <a
-                href={SITE_CONFIG.resumePath}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-navy px-6 py-3.5 text-sm font-medium text-ivory"
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onToggleMotion}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-blueprint-border bg-surface px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-navy"
               >
-                Resume <ArrowUpRight className="h-4 w-4" />
-              </a>
-            )}
+                {motionPaused ? (
+                  <>
+                    <Play className="h-3.5 w-3.5 text-indigo-brand" />
+                    <span>Motion Off</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="h-3.5 w-3.5 text-indigo-brand" />
+                    <span>Motion On</span>
+                  </>
+                )}
+              </button>
+
+              {hasResume && (
+                <a
+                  href={SITE_CONFIG.resumePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-ivory"
+                >
+                  Resume <ArrowUpRight className="h-4 w-4" />
+                </a>
+              )}
+            </div>
             <div className="flex items-center justify-between text-xs font-mono text-secondary">
               <span>{SITE_CONFIG.locationShort}</span>
               <a

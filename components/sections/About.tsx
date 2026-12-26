@@ -107,23 +107,23 @@ export function About() {
             </motion.div>
 
             {/* Primary H1 */}
-            <h1 className="font-display text-[clamp(2.85rem,7.2vw,7.4rem)] font-bold leading-[0.93] tracking-[-0.045em] text-navy">
-              <span className="block overflow-hidden">
+            <h1 className="font-display text-[clamp(2.85rem,7.2vw,7.4rem)] font-bold leading-[0.98] tracking-[-0.045em] text-navy">
+              <span className="block pb-[0.04em]">
                 <motion.span
                   className="block"
-                  initial={reduced ? false : { y: "105%" }}
-                  animate={{ y: "0%" }}
-                  transition={{ duration: 0.72, delay: 0.1, ease: EASE_SIGNATURE }}
+                  initial={reduced ? false : { y: "28%", opacity: 0 }}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{ duration: 0.7, delay: 0.1, ease: EASE_SIGNATURE }}
                 >
                   {SITE_CONFIG.firstName}
                 </motion.span>
               </span>
-              <span className="block overflow-hidden">
+              <span className="block pb-[0.08em]">
                 <motion.span
                   className="block"
-                  initial={reduced ? false : { y: "105%" }}
-                  animate={{ y: "0%" }}
-                  transition={{ duration: 0.78, delay: 0.2, ease: EASE_SIGNATURE }}
+                  initial={reduced ? false : { y: "28%", opacity: 0 }}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{ duration: 0.75, delay: 0.2, ease: EASE_SIGNATURE }}
                 >
                   <span className="text-gradient-signature">
                     {SITE_CONFIG.highlightName}
@@ -295,7 +295,7 @@ export function About() {
               <span>01 / About</span>
             </div>
 
-            <h2 className="font-display text-[clamp(2rem,4.4vw,3.5rem)] font-bold leading-[1.06] tracking-[-0.03em] text-navy">
+            <h2 className="font-display text-[clamp(2rem,4.4vw,3.5rem)] font-bold leading-[1.16] tracking-[-0.03em] text-navy pb-[0.06em]">
               The person behind the{" "}
               <span className="text-gradient-signature">code</span>.
             </h2>

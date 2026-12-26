@@ -52,7 +52,7 @@ export function SectionHeading({
       <TextReveal>
         <h2
           className={cn(
-            "font-display text-[clamp(2rem,4.5vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.03em]",
+            "font-display text-[clamp(2rem,4.5vw,3.75rem)] font-bold leading-[1.16] tracking-[-0.03em] pb-[0.06em]",
             isDark ? "text-ivory" : "text-navy"
           )}
         >

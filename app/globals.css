@@ -12,7 +12,7 @@
   --color-dark-bg: #0d1025;
   --color-blueprint-border: #d9dce8;
 
-  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, -apple-system, sans-serif;
   --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
 }
@@ -54,12 +54,15 @@ body {
   color: #10152e;
 }
 
-/* Signature text gradient */
+/* Signature text gradient with descender-safe vertical padding */
 .text-gradient-signature {
   background: var(--gradient-primary);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  display: inline-block;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
 .text-gradient-light {
@@ -67,6 +70,9 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  display: inline-block;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
 /* Architectural Blueprint Grid Backgrounds */
