@@ -4,123 +4,74 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PenTool } from "lucide-react";
-import { HOBBIES } from "@/data/portfolio";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const CONTOURS = [
+  "M44 264 C91 218 126 130 175 183 C218 231 240 87 291 107 C341 127 325 231 378 198 C417 176 433 130 474 83",
+  "M62 244 Q151 104 249 165 T455 123",
+];
+
 export function SketchReveal() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const strokeRef = useRef<SVGPathElement | null>(null);
-  const accentRef = useRef<SVGPathElement | null>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const tracing = useRef<SVGSVGElement>(null);
   const reduced = useReducedMotion();
-
   useEffect(() => {
-    const stroke = strokeRef.current;
-    const accent = accentRef.current;
-    if (!stroke || !accent) return;
-
-    const l1 = stroke.getTotalLength();
-    const l2 = accent.getTotalLength();
-
-    gsap.set(stroke, { strokeDasharray: l1, strokeDashoffset: reduced ? 0 : l1 });
-    gsap.set(accent, { strokeDasharray: l2, strokeDashoffset: reduced ? 0 : l2 });
-
+    const paths = tracing.current?.querySelectorAll("path");
+    if (!paths?.length) return;
+    gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: reduced ? 0 : 1 });
     if (reduced) return;
-
-    const ctx = gsap.context(() => {
-      gsap.to(stroke, {
-        strokeDashoffset: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 80%",
-          end: "center 45%",
-          scrub: 0.45,
-        },
+    const context = gsap.context(() => {
+      gsap.fromTo(tracing.current, { x: -8, rotate: -3 }, {
+        x: 8, rotate: 3, ease: "none",
+        scrollTrigger: { trigger: card.current, start: "top 85%", end: "bottom 20%", scrub: .4 },
       });
-      gsap.to(accent, {
-        strokeDashoffset: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 68%",
-          end: "center 35%",
-          scrub: 0.45,
-        },
+      gsap.to(paths, {
+        strokeDashoffset: 0, stagger: .08, ease: "none",
+        scrollTrigger: { trigger: frame.current, start: "top 80%", end: "bottom 75%", scrub: .5 },
       });
-    }, containerRef);
-
-    return () => ctx.revert();
+    }, card);
+    return () => context.revert();
   }, [reduced]);
 
-  return (
-    <div
-      ref={containerRef}
-      className="flex h-full flex-col justify-between rounded-3xl border border-blueprint-border paper-texture p-6 text-navy shadow-[0_18px_50px_-28px_rgba(16,21,46,0.18)] sm:p-8"
-    >
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-brand/25 bg-lavender/35 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-deep-indigo">
-            <PenTool className="h-3.5 w-3.5" />
-            Graphite &amp; Line
-          </span>
-          <span className="font-mono text-[10px] text-secondary">
-            Study Concept
-          </span>
-        </div>
-
-        <h3 className="mt-5 font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
-          {HOBBIES.sketching.title}
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-secondary">
-          {HOBBIES.sketching.description}
-        </p>
-      </div>
-
-      {/* Animated Decorative Pencil Stroke Illustration (Clearly decorative, not claimed as personal artwork) */}
-      <div className="relative mt-6 overflow-hidden rounded-2xl border border-blueprint-border bg-white/80 p-5">
-        <svg
-          viewBox="0 0 360 190"
-          className="w-full h-auto"
-          fill="none"
-          aria-label="Decorative animated pencil line drawing representing architectural sketching"
-        >
-          {/* Subtle drafting guide lines */}
-          <line x1="20" y1="150" x2="340" y2="150" stroke="#D9DCE8" strokeWidth="1" strokeDasharray="4 4" />
-          <line x1="180" y1="18" x2="180" y2="170" stroke="#D9DCE8" strokeWidth="1" strokeDasharray="4 4" />
-
-          {/* Primary continuous graphite-like architectural contour */}
-          <path
-            ref={strokeRef}
-            d="M28 148 C62 118, 92 78, 126 112 C154 140, 174 42, 212 58 C246 72, 240 132, 276 116 C302 104, 314 68, 336 44"
-            stroke="#10152E"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {/* Secondary indigo construction stroke */}
-          <path
-            ref={accentRef}
-            d="M44 134 Q112 36 184 96 T322 72"
-            stroke="#515ADA"
-            strokeOpacity="0.65"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-
-          {/* Corner drafting ticks */}
-          <path d="M18 30 V18 H30" stroke="#515ADA" strokeOpacity="0.35" strokeWidth="1" />
-          <path d="M330 18 H342 V30" stroke="#515ADA" strokeOpacity="0.35" strokeWidth="1" />
-          <path d="M18 160 V172 H30" stroke="#515ADA" strokeOpacity="0.35" strokeWidth="1" />
-          <path d="M330 172 H342 V160" stroke="#515ADA" strokeOpacity="0.35" strokeWidth="1" />
+  return <div ref={card} className="flex h-full flex-col rounded-3xl border border-blueprint-border paper-texture p-6 text-navy shadow-[0_18px_50px_-28px_rgba(16,21,46,0.18)] sm:p-8">
+    <span className="inline-flex w-fit items-center gap-2 rounded-full border border-indigo-brand/25 bg-lavender/35 px-3 py-1 font-mono text-[10px] uppercase tracking-[.18em] text-deep-indigo"><PenTool size={14}/> Graphite &amp; Line</span>
+    <h3 className="mt-5 font-display text-2xl font-bold sm:text-3xl">Sketch Artist</h3>
+    <p className="mt-2 text-sm leading-relaxed text-secondary">Sketching helps me slow down, observe details and explore ideas through lines, shadows and composition.</p>
+    <figure className="mt-6">
+      <div ref={frame} className="relative overflow-hidden rounded-2xl border border-blueprint-border bg-[#fdfcf8] p-3 sm:p-5">
+        <div className="flex items-center justify-between px-2 pt-2 font-mono text-[9px] uppercase tracking-[.2em] text-secondary/70"><span>Contour study</span><span>01 / Line &amp; Form</span></div>
+        <svg ref={tracing} viewBox="0 0 520 340" fill="none" role="img" aria-label="Decorative graphite and indigo line study that traces itself as you scroll" className="mt-3 h-auto w-full">
+          <defs>
+            <pattern id="sketch-paper-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r=".65" fill="#515ADA" opacity=".12"/></pattern>
+            <linearGradient id="sketch-ink" x1="44" y1="264" x2="474" y2="83" gradientUnits="userSpaceOnUse"><stop stopColor="#3730A3"/><stop offset=".5" stopColor="#8B5CF6"/><stop offset="1" stopColor="#515ADA"/></linearGradient>
+          </defs>
+          <rect x="20" y="20" width="480" height="288" rx="12" fill="url(#sketch-paper-grid)"/>
+          <g stroke="#515ADA" strokeOpacity=".17" strokeWidth="1">
+            <line x1="44" y1="280" x2="474" y2="280" strokeDasharray="3 6"/>
+            <line x1="260" y1="48" x2="260" y2="292" strokeDasharray="3 6"/>
+            <line x1="44" y1="264" x2="175" y2="183" strokeDasharray="3 6"/>
+            <line x1="291" y1="107" x2="378" y2="198" strokeDasharray="3 6"/>
+          </g>
+          <g stroke="#515ADA" strokeOpacity=".4" strokeWidth="1.2">
+            <polyline points="32,54 32,36 50,36"/><polyline points="470,36 488,36 488,54"/>
+            <polyline points="32,274 32,292 50,292"/><polyline points="470,292 488,292 488,274"/>
+          </g>
+          <g data-trace="">
+            <path d={CONTOURS[1]} pathLength={1} stroke="url(#sketch-ink)" strokeWidth="1.8" strokeOpacity=".6" strokeLinecap="round"/>
+            <path d={CONTOURS[0]} pathLength={1} stroke="#10152E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </g>
+          <g fill="#fdfcf8" stroke="#515ADA" strokeWidth="1.3">
+            <circle cx="44" cy="264" r="3.5"/><circle cx="291" cy="107" r="3.5"/><circle cx="474" cy="83" r="3.5"/>
+          </g>
+          <g fill="#515ADA" fillOpacity=".55" fontFamily="monospace" fontSize="8" letterSpacing="1.3">
+            <text x="46" y="316">OBSERVE</text><text x="225" y="316">EXPLORE</text><text x="422" y="316">REFINE</text>
+          </g>
         </svg>
       </div>
-
-      <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-secondary/85">
-        Line Study · Observation &amp; Composition
-      </p>
-    </div>
-  );
+      <figcaption className="mt-4 font-mono text-[10px] uppercase tracking-[.16em] text-secondary">Line study · Observation &amp; composition</figcaption>
+    </figure>
+  </div>;
 }

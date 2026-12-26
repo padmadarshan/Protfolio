@@ -28,7 +28,8 @@ import {
   PenTool,
   ChevronDown,
 } from "lucide-react";
-import { SKILL_CATEGORIES, type SkillNode } from "@/data/portfolio";
+import { PROJECTS, SKILL_CATEGORIES, type SkillNode } from "@/data/portfolio";
+import { TechIcon, TECH_USAGE } from "@/components/ui/TechIcon";
 import { EASE_SIGNATURE } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
@@ -148,14 +149,15 @@ export function SkillsGraph() {
                     <div className="font-display text-base font-bold text-navy">
                       {selectedSkill.name}
                     </div>
-                    {selectedSkill.relatedProjects.length > 0 ? (
+                    <p className="text-xs leading-relaxed text-secondary">{TECH_USAGE[selectedSkill.name] ?? "Explore this area through computer science coursework and practice."}</p>
+                    {PROJECTS.some(p => p.stack.includes(selectedSkill.name)) ? (
                       <div className="text-xs text-secondary">
                         <span className="font-medium text-navy">Used in: </span>
-                        {selectedSkill.relatedProjects.join(", ")}
+                        {PROJECTS.filter(p => p.stack.includes(selectedSkill.name)).map(p => p.title).join(", ")}
                       </div>
                     ) : (
                       <div className="text-xs text-secondary">
-                        Core engineering knowledge applied across coursework and practice.
+                        No project association listed.
                       </div>
                     )}
                     <div className="flex flex-wrap gap-1.5 pt-1">
@@ -206,6 +208,7 @@ export function SkillsGraph() {
                       onMouseEnter={() => setSelectedSkill(skill)}
                       onFocus={() => setSelectedSkill(skill)}
                       onClick={() => setSelectedSkill(skill)}
+                      aria-pressed={isSelected}
                       className={cn(
                         "group flex min-h-[76px] flex-col justify-between rounded-2xl border p-4 text-left transition cursor-pointer",
                         isSelected
@@ -222,8 +225,9 @@ export function SkillsGraph() {
                               : "border-blueprint-border bg-surface text-indigo-brand group-hover:border-indigo-brand/40"
                           )}
                         >
-                          <Icon className="h-4 w-4" />
+                          <TechIcon name={skill.name} />{!TECH_USAGE[skill.name] && <Icon className="h-4 w-4" />}
                         </div>
+                        <span aria-hidden="true" className={cn("mx-2 h-px flex-1 transition-colors", isSelected ? "bg-indigo-brand" : "bg-blueprint-border")} />
                         <span className="h-1.5 w-1.5 rounded-full bg-indigo-brand/40 group-hover:bg-indigo-brand" />
                       </div>
                       <div className="mt-3 text-sm font-semibold text-navy">

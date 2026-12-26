@@ -23,16 +23,14 @@ function AnimatedCounter({
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, amount: "some" });
   const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(value);
+  const [display, setDisplay] = useState(0);
 
   useEffect(() => {
-    if (!inView || reduced) {
-      setDisplay(value);
-      return;
-    }
+    if (reduced) { setDisplay(value); return; }
+    if (!inView) { setDisplay(0); return; }
 
     const start = value > 1000 ? value - 28 : 0;
-    const duration = 900;
+    const duration = 1600;
     const startTime = performance.now();
     let rafId = 0;
 
@@ -156,6 +154,15 @@ export function About() {
               {SITE_CONFIG.heroDescription}
             </motion.p>
 
+            <p className="mt-4 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-secondary">
+              <span>REVA University · B.Tech CSE · 2028 expected</span>
+              <a href={SITE_CONFIG.leetcode} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-indigo-brand">100+ LeetCode problems</a>
+            </p>
+            <div className="mt-1 flex flex-wrap gap-3 text-xs font-medium text-indigo-brand">
+              <a href="https://busmind.vercel.app/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center">BusMind · Live Website ↗</a>
+              <a href={SITE_CONFIG.resumePath} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center">View Resume ↗</a>
+              <a href={`mailto:${SITE_CONFIG.email}`} className="inline-flex min-h-11 items-center">Contact ↗</a>
+            </div>
             {/* Buttons & Subtle Links */}
             <motion.div
               initial={reduced ? false : { opacity: 0, y: 18 }}
@@ -193,9 +200,9 @@ export function About() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="LinkedIn profile"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-blueprint-border bg-surface/80 text-secondary transition hover:border-indigo-brand/50 hover:text-indigo-brand"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-blueprint-border bg-surface/80 px-4 text-secondary transition hover:border-indigo-brand/50 hover:text-indigo-brand"
                 >
-                  <Linkedin className="h-4 w-4" />
+                  <Linkedin className="h-4 w-4" /><span className="text-sm font-medium">LinkedIn</span>
                 </a>
                 <a
                   href={SITE_CONFIG.leetcode}

@@ -13,7 +13,7 @@ function resolveMode(el: Element | null): CursorMode {
   }
 
   // Whenever any modal, drawer, or lightbox is open, ignore background [data-cursor] elements
-  const openDialog = document.querySelector("[role='dialog'][aria-modal='true']");
+  const openDialog = document.querySelector("dialog[open], [role='dialog'][aria-modal='true']:not(dialog)");
   if (openDialog) {
     if (!openDialog.contains(el)) return "default";
     if (el.closest("a, button, [role='button']")) return "button";
@@ -55,6 +55,7 @@ export function CustomCursor() {
     let ringX = -100;
     let ringY = -100;
     let rafId = 0;
+    let shown = false;
 
     const applyMode = (next: CursorMode) => {
       if (modeRef.current !== next) {
@@ -80,12 +81,16 @@ export function CustomCursor() {
         dotRef.current.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%)`;
       }
 
-      if (!visible) setVisible(true);
+      if (!shown) { shown = true; setVisible(true); }
       applyMode(resolveMode(e.target as Element | null));
+      if (!rafId) rafId = requestAnimationFrame(tick);
     };
 
     const handleReset = () => {
       lastPointer.current.active = false;
+      shown = false;
+      cancelAnimationFrame(rafId);
+      rafId = 0;
       setVisible(false);
       applyMode("default");
     };
@@ -105,6 +110,7 @@ export function CustomCursor() {
     modalObserver.observe(document.body, { childList: true, subtree: true });
 
     const tick = () => {
+      rafId = 0;
       if (lastPointer.current.active) {
         ringX += (lastPointer.current.x - ringX) * 0.28;
         ringY += (lastPointer.current.y - ringY) * 0.28;
@@ -112,8 +118,8 @@ export function CustomCursor() {
         if (ringPosRef.current) {
           ringPosRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
         }
+        if (Math.abs(lastPointer.current.x - ringX) + Math.abs(lastPointer.current.y - ringY) > 0.5) rafId = requestAnimationFrame(tick);
       }
-      rafId = requestAnimationFrame(tick);
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -121,7 +127,6 @@ export function CustomCursor() {
     window.addEventListener("blur", handleReset);
     document.addEventListener("pointerleave", handleReset);
     document.addEventListener("visibilitychange", handleVisibility);
-    rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);
@@ -132,7 +137,7 @@ export function CustomCursor() {
       document.removeEventListener("pointerleave", handleReset);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [isFinePointer, reduced, visible]);
+  }, [isFinePointer, reduced]);
 
   if (!isFinePointer || reduced || mode === "hidden") return null;
 

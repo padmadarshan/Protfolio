@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+.command-dialog { margin: 12vh auto auto; }
+.command-dialog::backdrop { background: rgb(13 16 37 / 75%); }
+.command-dialog[open] { animation: command-enter 150ms ease-out; }
+@keyframes command-enter { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+.intro-panel { animation: panel-open 240ms 440ms ease-in forwards; }
+.intro-right { animation-name: panel-right; }
+.intro-outline { stroke-dasharray: 1; animation: logo-draw 280ms ease-out; }
+.intro-signal { stroke-dasharray: .15 .85; animation: signal-intro 350ms linear forwards; }
+.intro-mark { animation: mark-exit 160ms 450ms forwards; }
+.intro-corners { animation: corner-intro 420ms ease-in; }
+@keyframes logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes signal-intro { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes corner-intro { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mark-exit { to { opacity: 0; } }
+@keyframes panel-open { to { transform: translateX(-100%); } }
+@keyframes panel-right { to { transform: translateX(100%); } }
+section[id] { scroll-margin-top: 84px; }
+@media (pointer: coarse) { button, a[role="menuitem"] { min-height: 44px; } }
+[data-motion="paused"] .brand-intro { display: none; }
+[data-motion="paused"] { scroll-behavior: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .brand-intro { display: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
 @theme inline {
   --color-ivory: #f8f7f4;
   --color-surface: #ffffff;

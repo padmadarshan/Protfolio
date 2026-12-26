@@ -20,6 +20,8 @@ import { MobileMenu } from "@/components/navigation/MobileMenu";
 import { MagneticButton } from "@/components/animations/MagneticButton";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { EASE_SIGNATURE } from "@/lib/animations";
+import { CommandPalette } from "@/components/navigation/CommandPalette";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export function Navbar() {
   const { activeSection, scrolled } = useScrollSpy();
@@ -27,11 +29,21 @@ export function Navbar() {
   const [hasResume, setHasResume] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [motionPaused, setMotionPaused] = useState(false);
+  const [hoveredSection, setHoveredSection] = useState<string | null>(null);
+  const [focusedSection, setFocusedSection] = useState<string | null>(null);
+  const reduced = useReducedMotion();
+  const underlineSection = hoveredSection ?? focusedSection ?? activeSection;
   const resumeRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.motion = motionPaused ? "paused" : "active";
   }, [motionPaused]);
+
+  useEffect(() => {
+    const toggle = () => setMotionPaused(p => !p);
+    window.addEventListener("portfolio:toggle-motion", toggle);
+    return () => window.removeEventListener("portfolio:toggle-motion", toggle);
+  }, []);
 
   // Verify /resume.pdf exists before displaying Resume controls
   useEffect(() => {
@@ -92,6 +104,8 @@ export function Navbar() {
           {/* CENTER: Primary Navigation */}
           <nav
             aria-label="Primary navigation"
+            onMouseLeave={() => setHoveredSection(null)}
+            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusedSection(null); }}
             className="hidden items-center justify-center gap-0.5 lg:flex xl:gap-1"
           >
             {NAV_ITEMS.map((item) => {
@@ -100,17 +114,20 @@ export function Navbar() {
                 <button
                   key={item.id}
                   type="button"
+                  onMouseEnter={() => setHoveredSection(item.id)}
+                  onFocus={() => setFocusedSection(item.id)}
                   onClick={() => scrollToSection(item.id)}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "relative px-3 py-2 text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap",
                     isActive ? "text-navy" : "text-secondary hover:text-navy"
                   )}
                 >
                   {item.label}
-                  {isActive && (
+                  {underlineSection === item.id && (
                     <motion.span
                       layoutId="nav-active-underline"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
                       className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-indigo-brand"
                     />
                   )}
@@ -121,6 +138,7 @@ export function Navbar() {
 
           {/* RIGHT: Motion, GitHub & Premium Resume Control */}
           <div className="flex items-center justify-end gap-2">
+            <CommandPalette />
             <button
               type="button"
               onClick={() => setMotionPaused((p) => !p)}
@@ -133,12 +151,12 @@ export function Navbar() {
               {motionPaused ? (
                 <>
                   <Play className="h-3 w-3 text-indigo-brand" />
-                  <span>Motion</span>
+                  <span>Motion Off</span>
                 </>
               ) : (
                 <>
                   <Pause className="h-3 w-3 text-indigo-brand" />
-                  <span>Motion</span>
+                  <span>Motion On</span>
                 </>
               )}
             </button>

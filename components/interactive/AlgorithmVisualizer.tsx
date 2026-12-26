@@ -1,299 +1,86 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { Pause, Play, RotateCcw, StepForward } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useEffect, useMemo, useState } from "react";
+import { Pause, Play, RotateCcw, StepBack, StepForward, Shuffle } from "lucide-react";
+import { ALGORITHMS, algorithmFrames, parseArray, parseTarget, type Algorithm } from "@/lib/algorithms";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-type AlgoKey = "binary-search" | "bubble-sort" | "two-pointers";
-
-interface StepFrame {
-  array: number[];
-  active: number[];
-  found?: number[];
-  pointers?: Record<number, string>;
-  message: string;
-}
-
-function generateBinarySearchSteps(): StepFrame[] {
-  const arr = [4, 11, 18, 25, 32, 41, 56, 68, 79];
-  const target = 56;
-  const steps: StepFrame[] = [
-    {
-      array: arr,
-      active: [],
-      pointers: { 0: "L", [arr.length - 1]: "R" },
-      message: `Start Binary Search for target ${target} in sorted array.`,
-    },
-  ];
-  let l = 0;
-  let r = arr.length - 1;
-  while (l <= r) {
-    const mid = Math.floor((l + r) / 2);
-    if (arr[mid] === target) {
-      steps.push({
-        array: arr,
-        active: [mid],
-        found: [mid],
-        pointers: { [l]: "L", [r]: "R", [mid]: "M" },
-        message: `mid = ${mid} → arr[${mid}] is ${arr[mid]}! Target ${target} found.`,
-      });
-      break;
-    } else if (arr[mid] < target) {
-      steps.push({
-        array: arr,
-        active: [mid],
-        pointers: { [l]: "L", [r]: "R", [mid]: "M" },
-        message: `arr[${mid}] = ${arr[mid]} < ${target}, discard left half (L = ${mid + 1}).`,
-      });
-      l = mid + 1;
-    } else {
-      steps.push({
-        array: arr,
-        active: [mid],
-        pointers: { [l]: "L", [r]: "R", [mid]: "M" },
-        message: `arr[${mid}] = ${arr[mid]} > ${target}, discard right half (R = ${mid - 1}).`,
-      });
-      r = mid - 1;
-    }
-  }
-  return steps;
-}
-
-function generateBubbleSortSteps(): StepFrame[] {
-  const arr = [38, 14, 52, 23, 41, 19];
-  const steps: StepFrame[] = [
-    { array: [...arr], active: [], message: "Start Bubble Sort: compare adjacent pairs." },
-  ];
-  const a = [...arr];
-  const sorted: number[] = [];
-  for (let i = 0; i < a.length - 1; i++) {
-    for (let j = 0; j < a.length - i - 1; j++) {
-      if (a[j] > a[j + 1]) {
-        const temp = a[j];
-        a[j] = a[j + 1];
-        a[j + 1] = temp;
-        steps.push({
-          array: [...a],
-          active: [j, j + 1],
-          found: [...sorted],
-          message: `Swapped ${a[j + 1]} and ${a[j]} because ${a[j + 1]} > ${a[j]}.`,
-        });
-      } else {
-        steps.push({
-          array: [...a],
-          active: [j, j + 1],
-          found: [...sorted],
-          message: `Compared ${a[j]} and ${a[j + 1]} — already in order.`,
-        });
-      }
-    }
-    sorted.push(a.length - i - 1);
-  }
-  sorted.push(0);
-  steps.push({
-    array: [...a],
-    active: [],
-    found: a.map((_, idx) => idx),
-    message: "Array is completely sorted in ascending order.",
-  });
-  return steps;
-}
-
-function generateTwoPointersSteps(): StepFrame[] {
-  const arr = [2, 6, 9, 12, 16, 21, 28];
-  const target = 25;
-  const steps: StepFrame[] = [
-    {
-      array: arr,
-      active: [0, arr.length - 1],
-      pointers: { 0: "L", [arr.length - 1]: "R" },
-      message: `Find two numbers that sum to ${target}.`,
-    },
-  ];
-  let l = 0;
-  let r = arr.length - 1;
-  while (l < r) {
-    const sum = arr[l] + arr[r];
-    if (sum === target) {
-      steps.push({
-        array: arr,
-        active: [l, r],
-        found: [l, r],
-        pointers: { [l]: "L", [r]: "R" },
-        message: `${arr[l]} + ${arr[r]} = ${sum} === ${target}! Pair found.`,
-      });
-      break;
-    } else if (sum < target) {
-      steps.push({
-        array: arr,
-        active: [l, r],
-        pointers: { [l]: "L", [r]: "R" },
-        message: `${arr[l]} + ${arr[r]} = ${sum} < ${target}, move L right.`,
-      });
-      l++;
-    } else {
-      steps.push({
-        array: arr,
-        active: [l, r],
-        pointers: { [l]: "L", [r]: "R" },
-        message: `${arr[l]} + ${arr[r]} = ${sum} > ${target}, move R left.`,
-      });
-      r--;
-    }
-  }
-  return steps;
-}
-
-const ALGO_STEPS: Record<AlgoKey, { label: string; steps: StepFrame[] }> = {
-  "binary-search": { label: "Binary Search", steps: generateBinarySearchSteps() },
-  "bubble-sort": { label: "Bubble Sort", steps: generateBubbleSortSteps() },
-  "two-pointers": { label: "Two Pointers", steps: generateTwoPointersSteps() },
-};
+const control = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-blueprint-border px-4 text-xs font-medium text-navy hover:border-indigo-brand disabled:opacity-40";
+const field = "min-h-11 w-full rounded-xl border border-blueprint-border bg-white px-3 text-sm text-navy";
 
 export function AlgorithmVisualizer() {
-  const [algo, setAlgo] = useState<AlgoKey>("binary-search");
-  const [stepIdx, setStepIdx] = useState(0);
+  const [algo, setAlgo] = useState<Algorithm>("binary-search");
+  const [input, setInput] = useState("4, 11, 18, 25, 32, 41, 56, 79");
+  const [target, setTarget] = useState("56");
+  const [speed, setSpeed] = useState(700);
+  const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-
-  const steps = ALGO_STEPS[algo].steps;
-  const current = steps[stepIdx] ?? steps[0];
-  const maxVal = Math.max(...current.array);
-
-  const handleReset = useCallback(() => {
-    setPlaying(false);
-    setStepIdx(0);
-  }, []);
-
-  const handleStep = useCallback(() => {
-    setPlaying(false);
-    setStepIdx((prev) => (prev < steps.length - 1 ? prev + 1 : 0));
-  }, [steps.length]);
-
+  const reduced = useReducedMotion();
+  const parsed = useMemo(() => parseArray(input), [input]);
+  const targetValue = parseTarget(target);
+  const valid = !parsed.error && (algo === "bubble-sort" || targetValue !== null);
+  const frames = useMemo(() => valid ? algorithmFrames(algo, parsed.values, targetValue ?? 0) : [], [algo, parsed, targetValue, valid]);
+  const current = frames[step] ?? frames[0];
+  const info = ALGORITHMS[algo];
+  function reset() { setPlaying(false); setStep(0); }
   useEffect(() => {
-    if (!playing) return;
-    const id = window.setInterval(() => {
-      setStepIdx((prev) => {
-        if (prev >= steps.length - 1) {
-          setPlaying(false);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 950);
-    return () => window.clearInterval(id);
-  }, [playing, steps.length]);
-
-  const handleSwitchAlgo = (key: AlgoKey) => {
-    setAlgo(key);
-    setStepIdx(0);
-    setPlaying(false);
-  };
+    if (!playing || frames.length < 2) return;
+    const timer = window.setTimeout(() => {
+      const next = Math.min(step + 1, frames.length - 1);
+      setStep(next);
+      if (next === frames.length - 1) setPlaying(false);
+    }, speed);
+    return () => window.clearTimeout(timer);
+  }, [playing, step, speed, frames]);
+  useEffect(() => { if (reduced) setPlaying(false); }, [reduced]);
 
   return (
     <div className="rounded-3xl border border-blueprint-border bg-surface p-5 shadow-[0_14px_40px_-24px_rgba(16,21,46,0.14)] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blueprint-border/70 pb-4">
-        <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-indigo-brand">
-            Interactive Sandbox
-          </span>
-          <h4 className="font-display text-lg font-bold text-navy">
-            Algorithm Visualizer
-          </h4>
+        <div><span className="font-mono text-[10px] uppercase tracking-[0.18em] text-indigo-brand">Interactive Sandbox</span>
+          <h4 className="font-display text-lg font-bold text-navy">Algorithm Visualizer</h4></div>
+        <div className="flex flex-wrap gap-2">{(Object.keys(ALGORITHMS) as Algorithm[]).map(key =>
+          <button key={key} type="button" aria-pressed={algo === key} onClick={() => { reset(); setAlgo(key); if (key !== "bubble-sort") setTarget(key === "two-pointers" ? "25" : "56"); }}
+            className={`${control} ${algo === key ? "bg-indigo-brand text-white border-indigo-brand" : "bg-ivory"}`}>{ALGORITHMS[key].label}</button>)}</div>
+      </div>
+      <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_110px]">
+        <label className="space-y-1 text-xs font-medium text-navy">Array · up to 16 integers
+          <input className={field} value={input} onChange={e => { reset(); setInput(e.target.value); }} /></label>
+        <button type="button" className={`${control} self-end`} onClick={() => { reset(); setInput(Array.from({ length: 8 }, () => Math.floor(Math.random() * 41) - 20).join(", ")); }}><Shuffle size={16} /> Random</button>
+        {algo !== "bubble-sort" && <label className="space-y-1 text-xs font-medium text-navy">Target
+          <input className={field} inputMode="numeric" value={target} onChange={e => { reset(); setTarget(e.target.value); }} /></label>}
+      </div>
+      {algo !== "bubble-sort" && <p className="mt-3 text-xs leading-relaxed text-secondary">Input is sorted ascending before visualization. Indices refer to the sorted array. Sorting adds O(n log n) preprocessing time.</p>}
+      {(!valid) && <p role="alert" className="mt-3 text-sm text-red-700">{parsed.error ?? "Enter a valid integer target between −2,000,000 and 2,000,000."}</p>}
+      {current && <>
+        <div className="mt-5 grid min-h-36 auto-cols-fr grid-flow-col items-center gap-1 rounded-2xl border border-blueprint-border bg-ivory p-3 sm:gap-2" aria-label="Current array">
+          {current.array.map((value, i) => <div key={i} className="min-w-0 text-center">
+            <div className={`flex min-h-12 items-center justify-center rounded-lg px-0.5 font-mono text-[clamp(8px,1.7vw,13px)] font-semibold break-all ${current.active.includes(i) ? "bg-indigo-brand text-white" : "bg-lavender/65 text-navy"}`}>{value}</div>
+            <div className="mt-1 font-mono text-[9px] text-secondary">{current.pointers[i] || "·"}</div>
+            <div className="font-mono text-[9px] text-secondary">{i}</div>
+          </div>)}
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {(Object.keys(ALGO_STEPS) as AlgoKey[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => handleSwitchAlgo(key)}
-              className={cn(
-                "rounded-full border px-3 py-1.5 font-mono text-[11px] transition cursor-pointer min-h-[36px]",
-                algo === key
-                  ? "border-indigo-brand bg-indigo-brand text-ivory"
-                  : "border-blueprint-border bg-ivory/70 text-secondary hover:border-indigo-brand/40 hover:text-navy"
-              )}
-            >
-              {ALGO_STEPS[key].label}
-            </button>
-          ))}
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div>
+            <p aria-live="polite" className="rounded-xl bg-[#F2F1FA] p-3 text-sm text-navy">{current.message}</p>
+            <dl className="mt-3 grid grid-cols-2 gap-2 text-xs text-secondary">
+              {Object.entries({ Comparisons: current.comparisons, Pointers: Object.entries(current.pointers).map(([i, p]) => `${p}:${i}`).join(" · ") || "—", Time: info.time, Space: info.space, Result: current.result ?? "In progress", Step: `${step + 1}/${frames.length}` }).map(([k, v]) =>
+                <div key={k} className="rounded-lg border border-blueprint-border p-2"><dt className="font-mono">{k}</dt><dd className="mt-1 font-medium text-navy">{v}</dd></div>)}
+            </dl>
+          </div>
+          <div className="rounded-xl bg-navy p-3 text-ivory">
+            <h5 className="mb-2 font-mono text-[10px] uppercase tracking-wider text-lavender">Live pseudocode</h5>
+            <ol className="space-y-0.5">{info.code.map((line, i) => <li key={i} className={`flex gap-2 rounded px-1.5 py-1 font-mono text-[11px] ${i === current.line ? "bg-indigo-brand text-white" : "text-lavender/80"}`}><span className="w-5 shrink-0 text-right opacity-70">{i + 1}</span><code className="whitespace-pre-wrap">{line}</code></li>)}</ol>
+          </div>
         </div>
-      </div>
-
-      {/* Bars Visualization */}
-      <div className="mt-6 flex h-44 items-end justify-center gap-2 rounded-2xl border border-blueprint-border/70 bg-ivory/80 px-4 pt-8 pb-6 sm:gap-3">
-        {current.array.map((val, idx) => {
-          const isFound = current.found?.includes(idx);
-          const isActive = current.active.includes(idx);
-          const pointer = current.pointers?.[idx];
-          const heightPct = Math.max(20, Math.round((val / maxVal) * 100));
-
-          return (
-            <div key={idx} className="relative flex flex-1 max-w-[46px] flex-col items-center justify-end h-full">
-              {pointer && (
-                <span className="mb-1 rounded bg-navy px-1.5 py-0.5 font-mono text-[9px] font-semibold text-ivory">
-                  {pointer}
-                </span>
-              )}
-              <div
-                className={cn(
-                  "flex w-full items-start justify-center rounded-t-lg pt-1.5 font-mono text-[10px] font-semibold transition-all duration-300",
-                  isFound
-                    ? "bg-violet-brand text-ivory shadow-md"
-                    : isActive
-                    ? "bg-indigo-brand text-ivory shadow-sm"
-                    : "bg-lavender/75 text-navy"
-                )}
-                style={{ height: `${heightPct}%` }}
-              >
-                {val}
-              </div>
-              <span className="mt-1 font-mono text-[9px] text-secondary/70">
-                {idx}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Step Explanation */}
-      <div className="mt-4 flex min-h-[44px] items-center justify-between gap-3 rounded-xl border border-blueprint-border/80 bg-[#F2F1FA] px-4 py-2.5 text-xs text-navy sm:text-sm">
-        <span>{current.message}</span>
-        <span className="shrink-0 font-mono text-[10px] text-indigo-brand">
-          {stepIdx + 1}/{steps.length}
-        </span>
-      </div>
-
-      {/* Controls */}
+      </>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            if (stepIdx >= steps.length - 1) setStepIdx(0);
-            setPlaying((p) => !p);
-          }}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-xs font-medium text-ivory transition hover:bg-deep-indigo cursor-pointer"
-        >
-          {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-          <span>{playing ? "Pause" : "Play"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleStep}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-blueprint-border bg-ivory px-4 py-2 text-xs font-medium text-navy transition hover:border-indigo-brand hover:text-indigo-brand cursor-pointer"
-        >
-          <StepForward className="h-3.5 w-3.5" />
-          <span>Step Forward</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={handleReset}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-blueprint-border bg-ivory px-4 py-2 text-xs font-medium text-secondary transition hover:border-indigo-brand/50 hover:text-navy cursor-pointer"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>Reset</span>
-        </button>
+        <button type="button" disabled={!valid || frames.length < 2} className={`${control} bg-navy text-white`} onClick={() => { if (playing) setPlaying(false); else { if (step >= frames.length - 1) setStep(0); setPlaying(true); } }}>{playing ? <Pause size={16}/> : <Play size={16}/>} {playing ? "Pause" : "Play"}</button>
+        <button type="button" className={control} disabled={step === 0 || !valid} onClick={() => { setPlaying(false); setStep(s => Math.max(0, s - 1)); }}><StepBack size={16}/> Back</button>
+        <button type="button" className={control} disabled={!valid || step >= frames.length - 1} onClick={() => { setPlaying(false); setStep(s => Math.min(frames.length - 1, s + 1)); }}><StepForward size={16}/> Forward</button>
+        <button type="button" className={control} onClick={reset}><RotateCcw size={16}/> Reset</button>
+        <label className="flex min-h-11 items-center gap-2 text-xs text-secondary">Speed
+          <input aria-label="Animation speed" type="range" min={150} max={1500} step={50} value={1650 - speed} onChange={e => setSpeed(1650 - Number(e.target.value))} className="w-24 accent-indigo-brand"/></label>
       </div>
     </div>
   );

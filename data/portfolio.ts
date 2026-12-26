@@ -55,6 +55,8 @@ export interface ProjectItem {
   liveUrl?: string;
   repoUrl?: string;
   screenshot?: string;
+  screenshots?: { src: string; alt: string; title: string }[];
+  study?: { heading: string; text: string }[];
   disclaimer?: string;
   themeAccent: string;
   visualType: "busmind" | "inventory" | "banking" | "markbook";
@@ -280,6 +282,16 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     liveUrl: "https://busmind.vercel.app",
+    repoUrl: "https://github.com/padmadarshan/busmind",
+    screenshots: [],
+    study: [
+      { heading: "My contribution", text: "Developed the passenger and operator portals, integrated curated BMTC GTFS route and stop data with Supabase, and deployed the prototype on Vercel." },
+      { heading: "Data workflow", text: "Import GTFS routes, stops, trips and schedules into PostgreSQL. Curated corridors connect ordered stops to route queries. Both portals load the shared network baseline from Supabase." },
+      { heading: "Technical challenges", text: "Route and stop relationships need consistent identifiers. The interface also needs to distinguish the network directory from simulated operational data and actual passenger submissions." },
+      { heading: "Lessons learned", text: "A shared reference dataset makes the two portals consistent. Explicit simulation labels help users interpret estimates and scenario changes." },
+      { heading: "Current limitations", text: "Fleet positions, occupancy, wait times, disruptions and recovery suggestions are simulated. Simulation changes remain in the operator's browser session. This prototype is not an official BMTC deployment." },
+      { heading: "Future opportunities", text: "Explore authorized live transit feeds, validated demand models and persisted scenario history. These are potential extensions." },
+    ],
     disclaimer:
       "Demand and crowd indicators are illustrative demo estimates derived from structured transit data — not live real-time passenger counts or an official BMTC deployment.",
     themeAccent: "#515ADA",
@@ -311,6 +323,12 @@ export const PROJECTS: ProjectItem[] = [
       { label: "Product Records", detail: "Categorized item entries & status" },
     ],
     themeAccent: "#8B5CF6",
+    repoUrl: "https://github.com/padmadarshan/stock-management-",
+    screenshots: [],
+    study: [
+      { heading: "Implementation approach", text: "The inventory interface organizes product records and stock status using reusable React components and Tailwind CSS." },
+      { heading: "Challenges and learning", text: "Keeping stock updates and product views consistent illustrates the importance of a clear state model. The repository also documents a connected API and database extension." },
+    ],
     visualType: "inventory",
   },
   {
@@ -339,6 +357,11 @@ export const PROJECTS: ProjectItem[] = [
       { label: "History Log", detail: "Sequential record of operations" },
     ],
     themeAccent: "#3730A3",
+    screenshots: [],
+    study: [
+      { heading: "Implementation approach", text: "The Python application organizes account records and transaction operations into separate responsibilities." },
+      { heading: "Challenges and learning", text: "Validating balances before changing account state helps prevent invalid withdrawals and transfers." },
+    ],
     visualType: "banking",
   },
   {
@@ -367,6 +390,11 @@ export const PROJECTS: ProjectItem[] = [
       { label: "Relational Store", detail: "Normalized student & marks tables" },
     ],
     themeAccent: "#6366F1",
+    screenshots: [],
+    study: [
+      { heading: "Implementation approach", text: "C++ handles record operations while relational SQL concepts organize students, subjects and marks." },
+      { heading: "Challenges and learning", text: "Consistent record identifiers and structured queries make marks easier to retrieve and maintain." },
+    ],
     visualType: "markbook",
   },
 ];
@@ -574,6 +602,8 @@ export const LEETCODE_TOPICS = [
 ];
 
 export const HOBBIES = {
+  edits: [] as { src: string; title: string; description?: string; poster?: string }[],
+  sketches: [] as { src: string; title: string; description?: string; width: number; height: number }[],
   videoEditing: {
     title: "Video Editor",
     tool: "Alight Motion",

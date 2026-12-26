@@ -5,5 +5,6 @@ export function cn(...classes: Array<string | undefined | null | false>): string
 export function scrollToSection(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "paused";
+  el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }

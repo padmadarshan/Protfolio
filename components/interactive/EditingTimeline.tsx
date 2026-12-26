@@ -12,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function EditingTimeline() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const playheadRef = useRef<HTMLDivElement | null>(null);
+  const compositionRef = useRef<HTMLDivElement | null>(null);
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -19,6 +20,9 @@ export function EditingTimeline() {
     if (!playhead || reduced) return;
 
     const ctx = gsap.context(() => {
+      gsap.fromTo(compositionRef.current, { x: -8, rotate: -3 }, { x: 8, rotate: 3, ease: "none",
+        scrollTrigger: { trigger: containerRef.current, start: "top 85%", end: "bottom 20%", scrub: 0.4 } });
+
       gsap.fromTo(
         playhead,
         { left: "12%" },
@@ -62,34 +66,24 @@ export function EditingTimeline() {
         </p>
       </div>
 
-      {/* Preview Monitor & Motion Curve */}
-      <div className="mt-6 rounded-2xl border border-lavender/15 bg-[#151A36] p-4">
-        <div className="flex items-center justify-between font-mono text-[10px] text-lavender/60 mb-2">
-          <span className="inline-flex items-center gap-1.5">
-            <Sparkles className="h-3 w-3 text-violet-brand" />
-            Easing Curve · cubic-bezier(0.22, 1, 0.36, 1)
-          </span>
-          <span>60 FPS</span>
+      {/* Decorative typography composition, separate from personal editing work. */}
+      <div className="group relative mt-6 overflow-hidden rounded-2xl border border-lavender/20 bg-[#080b19]">
+        <div className="flex items-center justify-between border-b border-lavender/15 px-4 py-3 font-mono text-[9px] uppercase tracking-[.18em] text-lavender/65">
+          <span className="inline-flex items-center gap-2"><Sparkles size={12}/> Motion composition</span><span>Preview study</span>
         </div>
-
-        <svg viewBox="0 0 320 68" className="w-full h-auto" fill="none">
-          <line x1="12" y1="56" x2="308" y2="56" stroke="#D8D5FF" strokeOpacity="0.16" />
-          <line x1="12" y1="12" x2="12" y2="56" stroke="#D8D5FF" strokeOpacity="0.16" />
-          <path
-            d="M12 56 C78 56, 98 14, 170 16 C230 18, 250 42, 308 12"
-            stroke="url(#curveGrad)"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <circle cx="98" cy="24" r="4" fill="#0D1025" stroke="#8B5CF6" strokeWidth="2" />
-          <circle cx="242" cy="34" r="4" fill="#0D1025" stroke="#515ADA" strokeWidth="2" />
-          <defs>
-            <linearGradient id="curveGrad" x1="12" y1="56" x2="308" y2="12" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#515ADA" />
-              <stop offset="1" stopColor="#C4B5FD" />
-            </linearGradient>
-          </defs>
-        </svg>
+        <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden p-6">
+          <div aria-hidden="true" className="absolute left-[10%] top-[10%] h-[70%] w-[70%] rotate-[-10deg] rounded-3xl border border-violet-brand/40 bg-gradient-to-br from-violet-brand/25 to-transparent transition-transform duration-700 group-hover:rotate-[-16deg]" />
+          <div aria-hidden="true" className="absolute bottom-[10%] right-[8%] h-32 w-32 rounded-full border-[18px] border-indigo-brand/60 shadow-[0_0_80px_20px_rgba(81,90,218,.2)] transition-transform duration-700 group-hover:scale-110" />
+          <div ref={compositionRef} className="relative z-10 w-full">
+            <div className="font-mono text-[9px] uppercase tracking-[.35em] text-lavender/70">Cut · Layer · Compose</div>
+            <div className="mt-3 font-display text-[clamp(2.8rem,8vw,5.5rem)] font-bold leading-[.9] tracking-[-.06em] text-ivory">FRAME<br/><span className="text-gradient-light">BY FRAME.</span></div>
+            <div className="mt-5 flex items-center gap-3"><span className="h-px w-12 bg-lavender/50"/><span className="font-mono text-[9px] uppercase tracking-[.2em] text-lavender/65">A study in movement</span></div>
+          </div>
+          <span className="absolute bottom-3 right-4 font-mono text-[9px] text-lavender/40">01 / COMPOSITION</span>
+        </div>
+        <div aria-hidden="true" className="grid grid-cols-6 gap-1 border-t border-lavender/15 bg-white/[.025] p-2">
+          {[0,1,2,3,4,5].map(i => <div key={i} className="relative aspect-[2/1] overflow-hidden rounded bg-indigo-brand/15"><span className="absolute inset-y-1 left-1/2 w-1/2 border border-lavender/25 bg-violet-brand/20" style={{ transform: `rotate(${i * 12 - 30}deg)` }}/><span className="absolute bottom-0 left-1 font-mono text-[7px] text-lavender/45">0{i+1}</span></div>)}
+        </div>
       </div>
 
       {/* Layered Timeline Tracks */}

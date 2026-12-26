@@ -1,6 +1,7 @@
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { EditingTimeline } from "@/components/interactive/EditingTimeline";
 import { SketchReveal } from "@/components/interactive/SketchReveal";
+import { HobbyMedia } from "@/components/interactive/HobbyMedia";
 
 export function Hobbies() {
   return (
@@ -41,6 +42,7 @@ export function Hobbies() {
 
           <SketchReveal />
         </div>
+        <HobbyMedia />
       </div>
     </section>
   );
