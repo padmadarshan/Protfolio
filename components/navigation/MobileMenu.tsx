@@ -128,14 +128,23 @@ export function MobileMenu({
               </button>
 
               {hasResume && (
-                <a
-                  href={SITE_CONFIG.resumePath}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-ivory"
-                >
-                  Resume <ArrowUpRight className="h-4 w-4" />
-                </a>
+                <>
+                  <a
+                    href={SITE_CONFIG.resumePath}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full border border-indigo-brand/40 bg-lavender/30 px-4 py-2.5 text-sm font-medium text-deep-indigo"
+                  >
+                    View <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={SITE_CONFIG.resumePath}
+                    download="Padma-Darshan-V-Resume.pdf"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-navy px-4 py-2.5 text-sm font-medium text-ivory"
+                  >
+                    Resume
+                  </a>
+                </>
               )}
             </div>
             <div className="flex items-center justify-between text-xs font-mono text-secondary">

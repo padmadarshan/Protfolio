@@ -131,8 +131,8 @@ export function EditingTimeline() {
         </div>
       </div>
 
-      <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-lavender/50">
-        Interactive timeline concept · add edits in /public/videos/edits
+      <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-lavender/65">
+        Motion Design · Timing &amp; Keyframe Transitions
       </p>
     </div>
   );

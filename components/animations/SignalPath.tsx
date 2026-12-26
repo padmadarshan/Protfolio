@@ -1,42 +1,53 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { NAV_ITEMS } from "@/data/portfolio";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { scrollToSection } from "@/lib/utils";
 
 /**
- * Angular circuit-board SVG path geometry spanning 0..1000 vertically inside a 44px rail.
- * Each primary node sits cleanly at an intentional junction along the circuit spine.
+ * Single authoritative coordinate table for all 7 section nodes.
+ * Both the angular circuit SVG path AND every node circle/hit-area are
+ * generated directly from these exact coordinates so no node can ever detach.
  */
-const CIRCUIT_PATH =
-  "M22 20 V110 L32 132 V215 L12 242 V320 L32 346 V438 L12 465 V548 L32 574 V662 L12 690 V772 L32 800 V892 L22 918 V980";
+const NODES = [
+  { id: "about", label: "About", index: "01", x: 22, y: 24 },
+  { id: "education", label: "Education", index: "02", x: 32, y: 180 },
+  { id: "certificates", label: "Certificates", index: "03", x: 12, y: 340 },
+  { id: "projects", label: "Projects", index: "04", x: 32, y: 500 },
+  { id: "skills", label: "Skills", index: "05", x: 12, y: 660 },
+  { id: "hobbies", label: "Hobbies", index: "06", x: 32, y: 820 },
+  { id: "contact", label: "Contact", index: "07", x: 22, y: 976 },
+] as const;
 
-const NODE_COORDS: Array<{ id: string; label: string; index: string; cx: number; cy: number }> = [
-  { id: "about", label: "About", index: "01", cx: 22, cy: 20 },
-  { id: "education", label: "Education", index: "02", cx: 32, cy: 175 },
-  { id: "certificates", label: "Certificates", index: "03", cx: 12, cy: 320 },
-  { id: "projects", label: "Projects", index: "04", cx: 32, cy: 485 },
-  { id: "skills", label: "Skills", index: "05", cx: 12, cy: 650 },
-  { id: "hobbies", label: "Hobbies", index: "06", cx: 32, cy: 815 },
-  { id: "contact", label: "Contact", index: "07", cx: 22, cy: 980 },
-];
+/** Build an intentional angular circuit-board spine passing directly through every node. */
+function buildCircuitPath(): string {
+  const parts: string[] = [`M ${NODES[0].x} ${NODES[0].y}`];
+  for (let i = 1; i < NODES.length; i++) {
+    const prev = NODES[i - 1];
+    const curr = NODES[i];
+    const midY1 = prev.y + 42;
+    const midY2 = curr.y - 42;
+    parts.push(`L ${prev.x} ${midY1}`);
+    parts.push(`L ${curr.x} ${midY2}`);
+    parts.push(`L ${curr.x} ${curr.y}`);
+  }
+  return parts.join(" ");
+}
 
-const BRANCH_STUBS = [
-  "M32 175 H40",
-  "M12 320 H4",
-  "M32 485 H40",
-  "M12 650 H4",
-  "M32 815 H40",
-  "M22 90 L30 90",
-  "M22 940 L14 940",
-];
+const CIRCUIT_PATH = buildCircuitPath();
+
+const BRANCH_STUBS = NODES.slice(1, -1).map((node) => ({
+  x1: node.x,
+  y1: node.y,
+  x2: node.x > 22 ? 41 : 3,
+  y2: node.y,
+}));
 
 /**
- * Interactive circuit-network scroll indicator synchronized to the single authoritative
- * useScrollSpy() progress model. Uses getPointAtLength() so the travelling signal follows
- * the exact angular circuit path without ever drifting ahead of the visitor.
+ * Interactive circuit-network scroll indicator synchronized with useScrollSpy().
+ * Visible nodes, active halo ring, and travelling pulse all share the exact SVG
+ * coordinate space so alignment stays exact across all viewport heights.
  */
 export function SignalPath() {
   const { activeSection, progress } = useScrollSpy();
@@ -46,29 +57,22 @@ export function SignalPath() {
   const reduced = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const activeIdx = Math.max(
-    0,
-    NAV_ITEMS.findIndex((item) => item.id === activeSection)
+  const activeIdx = useMemo(
+    () => Math.max(0, NODES.findIndex((n) => n.id === activeSection)),
+    [activeSection]
   );
 
-  // Measure path length once on mount
-  useEffect(() => {
-    const path = activePathRef.current;
-    if (!path) return;
-    const len = path.getTotalLength();
-    lengthRef.current = len;
-    path.style.strokeDasharray = `${len}`;
-    path.style.strokeDashoffset = `${len * (1 - Math.min(1, Math.max(0, progress)))}`;
-  }, []);
-
-  // Update stroke dashoffset and travelling pulse directly via DOM for silky 60fps
+  // Measure path length and keep strokeDashoffset / pulse tightly synced to scroll progress
   useEffect(() => {
     const path = activePathRef.current;
     const pulse = pulseRef.current;
-    const len = lengthRef.current || path?.getTotalLength() || 0;
-    if (!path || !len) return;
+    if (!path) return;
 
+    const len = lengthRef.current || path.getTotalLength();
+    lengthRef.current = len;
     const clamped = Math.min(1, Math.max(0, progress));
+
+    path.style.strokeDasharray = `${len}`;
     path.style.strokeDashoffset = `${len * (1 - clamped)}`;
 
     if (pulse) {
@@ -108,27 +112,34 @@ export function SignalPath() {
           <path
             d={CIRCUIT_PATH}
             stroke="#515ADA"
-            strokeOpacity="0.16"
+            strokeOpacity="0.18"
             strokeWidth="1.25"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
           />
 
-          {/* Decorative branch stubs */}
-          {BRANCH_STUBS.map((d, i) => (
-            <path
-              key={i}
-              d={d}
-              stroke="#515ADA"
-              strokeOpacity="0.22"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-            />
+          {/* Branch stubs anchored directly to each node coordinate */}
+          {BRANCH_STUBS.map((stub, i) => (
+            <g key={i}>
+              <line
+                x1={stub.x1}
+                y1={stub.y1}
+                x2={stub.x2}
+                y2={stub.y2}
+                stroke="#515ADA"
+                strokeOpacity="0.24"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle
+                cx={stub.x2}
+                cy={stub.y2}
+                r="1.4"
+                fill="#8B5CF6"
+                fillOpacity="0.45"
+              />
+            </g>
           ))}
-
-          {/* Small decorative junction dots */}
-          <circle cx="30" cy="90" r="1.5" fill="#8B5CF6" fillOpacity="0.45" />
-          <circle cx="14" cy="940" r="1.5" fill="#515ADA" fillOpacity="0.45" />
 
           {/* Active scroll-synchronized circuit signal path */}
           <path
@@ -142,19 +153,19 @@ export function SignalPath() {
           />
 
           {/* Travelling illuminated pulse */}
-          <g ref={pulseRef} transform="translate(22, 20)">
+          <g ref={pulseRef} transform={`translate(${NODES[0].x}, ${NODES[0].y})`}>
             <circle
-              r="5.5"
+              r="5"
               fill="#D8D5FF"
-              fillOpacity="0.65"
+              fillOpacity="0.7"
               className={!reduced ? "animate-pulse-node" : ""}
             />
-            <circle r="2.6" fill="#3730A3" />
+            <circle r="2.4" fill="#3730A3" />
           </g>
         </svg>
 
-        {/* Interactive Clickable Section Nodes */}
-        {NODE_COORDS.map((node, idx) => {
+        {/* Interactive Clickable Section Nodes centered on the exact same coordinates */}
+        {NODES.map((node, idx) => {
           const isActive = idx === activeIdx;
           const isCompleted = idx < activeIdx;
           const isHovered = hoveredId === node.id;
@@ -172,8 +183,8 @@ export function SignalPath() {
               aria-current={isActive ? "true" : undefined}
               className="group absolute -translate-x-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-indigo-brand cursor-pointer"
               style={{
-                left: `${(node.cx / 44) * 100}%`,
-                top: `${(node.cy / 1000) * 100}%`,
+                left: `${(node.x / 44) * 100}%`,
+                top: `${(node.y / 1000) * 100}%`,
               }}
             >
               <span
@@ -181,14 +192,13 @@ export function SignalPath() {
                   isActive
                     ? "h-3 w-3 border-indigo-brand bg-deep-indigo shadow-[0_0_0_4px_rgba(216,213,255,0.85)]"
                     : isCompleted
-                    ? "h-2.5 w-2.5 border-indigo-brand/80 bg-indigo-brand/70"
-                    : "h-2 w-2 border-indigo-brand/40 bg-ivory group-hover:border-indigo-brand group-hover:bg-lavender"
+                    ? "h-2.5 w-2.5 border-indigo-brand/80 bg-indigo-brand/75"
+                    : "h-2 w-2 border-indigo-brand/45 bg-ivory group-hover:border-indigo-brand group-hover:bg-lavender"
                 }`}
               />
 
-              {/* Hover / Focus Section Label Tooltip */}
               <span
-                className={`pointer-events-none absolute left-7 whitespace-nowrap rounded-md border border-blueprint-border bg-surface/95 px-2.5 py-1 font-mono text-[10px] font-medium tracking-wider text-navy shadow-md transition-all duration-150 ${
+                className={`pointer-events-none absolute left-7 whitespace-nowrap rounded-md border border-blueprint-border bg-surface/95 px-2.5 py-1 font-mono text-[11px] font-medium tracking-wider text-navy shadow-md transition-all duration-150 ${
                   isHovered
                     ? "translate-x-0 opacity-100"
                     : "-translate-x-1 opacity-0"

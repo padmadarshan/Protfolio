@@ -11,9 +11,15 @@ function resolveMode(el: Element | null): CursorMode {
   if (el.closest("input, textarea, select, [contenteditable='true']")) {
     return "hidden";
   }
-  if (el.closest("[role='dialog']")) {
+
+  // Whenever any modal, drawer, or lightbox is open, ignore background [data-cursor] elements
+  const openDialog = document.querySelector("[role='dialog'][aria-modal='true']");
+  if (openDialog) {
+    if (!openDialog.contains(el)) return "default";
+    if (el.closest("a, button, [role='button']")) return "button";
     return "default";
   }
+
   if (el.closest("[data-cursor='view']")) {
     return "view";
   }
@@ -28,8 +34,8 @@ function resolveMode(el: Element | null): CursorMode {
 
 /**
  * Low-latency desktop custom cursor with direct pointer tracking for the inner dot,
- * fast responsive smoothing for the outer ring, and scroll/visibility re-evaluation
- * so mode labels like "View" never get stuck after leaving a project preview.
+ * responsive ring smoothing, modal awareness (never stuck in VIEW over backdrops),
+ * and scroll/visibility re-evaluation.
  */
 export function CustomCursor() {
   const isFinePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
@@ -70,7 +76,6 @@ export function CustomCursor() {
       const { clientX, clientY } = e;
       lastPointer.current = { x: clientX, y: clientY, active: true };
 
-      // Move dot immediately (zero tracking lag)
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${clientX}px, ${clientY}px, 0) translate(-50%, -50%)`;
       }
@@ -93,9 +98,14 @@ export function CustomCursor() {
       if (document.hidden) handleReset();
     };
 
+    // Immediately reset/re-evaluate cursor mode whenever a modal opens or closes
+    const modalObserver = new MutationObserver(() => {
+      evaluateUnderPointer();
+    });
+    modalObserver.observe(document.body, { childList: true, subtree: true });
+
     const tick = () => {
       if (lastPointer.current.active) {
-        // Snappy ring follow (catches up rapidly without sluggish lag)
         ringX += (lastPointer.current.x - ringX) * 0.28;
         ringY += (lastPointer.current.y - ringY) * 0.28;
 
@@ -115,6 +125,7 @@ export function CustomCursor() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      modalObserver.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("blur", handleReset);
@@ -134,7 +145,6 @@ export function CustomCursor() {
       className="pointer-events-none fixed inset-0 z-[100]"
       style={{ opacity: visible ? 1 : 0, transition: "opacity 0.16s ease" }}
     >
-      {/* Dot Wrapper: immediate pointer position */}
       <div
         ref={dotRef}
         className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-indigo-brand"
@@ -144,9 +154,7 @@ export function CustomCursor() {
         }}
       />
 
-      {/* Ring Position Wrapper: fast JS translate3d */}
       <div ref={ringPosRef} className="fixed left-0 top-0">
-        {/* Ring Appearance Wrapper: separated from position transform */}
         <div
           className="flex items-center justify-center rounded-full border transition-[width,height,background-color,border-color] duration-150 ease-out"
           style={{

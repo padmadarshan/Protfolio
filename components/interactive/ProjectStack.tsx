@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowUpRight,
@@ -273,18 +273,36 @@ function ProjectVisualPreview({ project }: { project: ProjectItem }) {
 
 export function ProjectStack() {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const reduced = useReducedMotion();
+
+  const openProject = (project: ProjectItem) => {
+    triggerRef.current = document.activeElement as HTMLElement | null;
+    setActiveProject(project);
+  };
 
   useEffect(() => {
     if (!activeProject) return;
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
+
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 60);
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveProject(null);
     };
     window.addEventListener("keydown", onKey);
+
     return () => {
-      document.body.style.overflow = "";
+      window.clearTimeout(focusTimer);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
       window.removeEventListener("keydown", onKey);
+      triggerRef.current?.focus?.();
     };
   }, [activeProject]);
 
@@ -351,7 +369,7 @@ export function ProjectStack() {
                   <button
                     type="button"
                     data-cursor="view"
-                    onClick={() => setActiveProject(project)}
+                    onClick={() => openProject(project)}
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ivory px-5 py-2.5 text-sm font-medium text-navy transition hover:bg-lavender cursor-pointer"
                   >
                     <span>Case Study</span>
@@ -376,7 +394,7 @@ export function ProjectStack() {
               <div
                 className="lg:col-span-7 cursor-pointer"
                 data-cursor="view"
-                onClick={() => setActiveProject(project)}
+                onClick={() => openProject(project)}
               >
                 <ProjectVisualPreview project={project} />
               </div>
@@ -421,6 +439,7 @@ export function ProjectStack() {
                   </p>
                 </div>
                 <button
+                  ref={closeBtnRef}
                   type="button"
                   onClick={() => setActiveProject(null)}
                   aria-label="Close case study"

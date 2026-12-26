@@ -118,8 +118,8 @@ export function SketchReveal() {
         </svg>
       </div>
 
-      <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-secondary/75">
-        Decorative line study · ready for sketches in /public/images/sketches
+      <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-secondary/85">
+        Line Study · Observation &amp; Composition
       </p>
     </div>
   );

@@ -7,6 +7,8 @@ import {
   Check,
   Code2,
   Copy,
+  Download,
+  FileText,
   Github,
   Linkedin,
   Mail,
@@ -161,15 +163,26 @@ export function Contact() {
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
               {hasResume && (
-                <a
-                  href={SITE_CONFIG.resumePath}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-indigo-brand/40 bg-lavender/35 px-4 py-2 text-xs font-medium text-deep-indigo transition hover:bg-lavender/60"
-                >
-                  <span>Resume PDF</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
+                <>
+                  <a
+                    href={SITE_CONFIG.resumePath}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-indigo-brand/40 bg-lavender/35 px-4 py-2 text-xs font-medium text-deep-indigo transition hover:bg-lavender/60"
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    <span>View Resume</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href={SITE_CONFIG.resumePath}
+                    download="Padma-Darshan-V-Resume.pdf"
+                    className="group inline-flex min-h-[42px] items-center gap-2 rounded-full bg-navy px-4 py-2 text-xs font-medium text-ivory transition hover:bg-deep-indigo"
+                  >
+                    <Download className="h-3.5 w-3.5 text-lavender transition-transform duration-200 group-hover:translate-y-0.5" />
+                    <span>Download Resume</span>
+                  </a>
+                </>
               )}
             </div>
 

@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/navigation/Navbar";
-import { ScrollProgress } from "@/components/animations/ScrollProgress";
 import { SignalPath } from "@/components/animations/SignalPath";
 import { CustomCursor } from "@/components/animations/CustomCursor";
 import { SectionConnector } from "@/components/animations/SectionConnector";
@@ -14,12 +13,11 @@ import { Contact } from "@/components/sections/Contact";
 export default function HomePage() {
   return (
     <main className="relative min-h-screen w-full overflow-x-clip bg-ivory">
-      <ScrollProgress />
       <CustomCursor />
       <SignalPath />
       <Navbar />
 
-      {/* Exactly seven main content sections linked by Architecture Signal Transitions */}
+      {/* Seven main content sections linked by Architecture Signal Transitions */}
       <About />
       <SectionConnector variant="about-education" />
       <Education />
