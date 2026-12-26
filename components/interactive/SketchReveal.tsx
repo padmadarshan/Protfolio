@@ -17,17 +17,20 @@ export function SketchReveal() {
   const card = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const tracing = useRef<SVGSVGElement>(null);
+  const keyframe = useRef<SVGGElement>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
-    const paths = tracing.current?.querySelectorAll("path");
+    const paths = tracing.current?.querySelectorAll("[data-trace] path");
     if (!paths?.length) return;
     gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: reduced ? 0 : 1 });
+    gsap.set(keyframe.current, { x: reduced ? 220 : 0 });
     if (reduced) return;
     const context = gsap.context(() => {
       gsap.fromTo(tracing.current, { x: -8, rotate: -3 }, {
         x: 8, rotate: 3, ease: "none",
         scrollTrigger: { trigger: card.current, start: "top 85%", end: "bottom 20%", scrub: .4 },
       });
+      gsap.fromTo(keyframe.current, { x: 0 }, { x: 392, ease: "none", scrollTrigger: { trigger: card.current, start: "top 80%", end: "bottom 25%", scrub: .4 } });
       gsap.to(paths, {
         strokeDashoffset: 0, stagger: .08, ease: "none",
         scrollTrigger: { trigger: frame.current, start: "top 80%", end: "bottom 75%", scrub: .5 },
@@ -45,7 +48,7 @@ export function SketchReveal() {
         <div className="flex items-center justify-between px-2 pt-2 font-mono text-[9px] uppercase tracking-[.2em] text-secondary/70"><span>Contour study</span><span>01 / Line &amp; Form</span></div>
         <svg ref={tracing} viewBox="0 0 520 340" fill="none" role="img" aria-label="Decorative graphite and indigo line study that traces itself as you scroll" className="mt-3 h-auto w-full">
           <defs>
-            <pattern id="sketch-paper-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r=".65" fill="#515ADA" opacity=".12"/></pattern>
+            <pattern id="sketch-paper-grid" width="24" height="24" patternUnits="userSpaceOnUse"><polyline points="0,24 0,0 24,0" stroke="#515ADA" strokeWidth=".6" strokeOpacity=".17"/></pattern>
             <linearGradient id="sketch-ink" x1="44" y1="264" x2="474" y2="83" gradientUnits="userSpaceOnUse"><stop stopColor="#3730A3"/><stop offset=".5" stopColor="#8B5CF6"/><stop offset="1" stopColor="#515ADA"/></linearGradient>
           </defs>
           <rect x="20" y="20" width="480" height="288" rx="12" fill="url(#sketch-paper-grid)"/>
@@ -58,6 +61,11 @@ export function SketchReveal() {
           <g stroke="#515ADA" strokeOpacity=".4" strokeWidth="1.2">
             <polyline points="32,54 32,36 50,36"/><polyline points="470,36 488,36 488,54"/>
             <polyline points="32,274 32,292 50,292"/><polyline points="470,292 488,292 488,274"/>
+          </g>
+          <g ref={keyframe} aria-hidden="true" transform="translate(0 0)">
+            <line x1="54" y1="46" x2="54" y2="282" stroke="#8B5CF6" strokeWidth="1" strokeOpacity=".65"/>
+            <polygon points="54,39 59,44 54,49 49,44" fill="#8B5CF6"/>
+            <polygon points="54,278 58,282 54,286 50,282" fill="#8B5CF6"/>
           </g>
           <g data-trace="">
             <path d={CONTOURS[1]} pathLength={1} stroke="url(#sketch-ink)" strokeWidth="1.8" strokeOpacity=".6" strokeLinecap="round"/>

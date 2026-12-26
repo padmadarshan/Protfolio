@@ -221,7 +221,7 @@ export function SkillsGraph() {
                           className={cn(
                             "flex h-9 w-9 items-center justify-center rounded-xl border transition",
                             isSelected
-                              ? "border-indigo-brand/40 bg-indigo-brand text-ivory"
+                              ? "border-indigo-brand/50 bg-surface text-indigo-brand shadow-sm"
                               : "border-blueprint-border bg-surface text-indigo-brand group-hover:border-indigo-brand/40"
                           )}
                         >
