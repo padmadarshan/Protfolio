@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ivory: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-navy: #10152e;
+  --color-secondary: #596078;
+  --color-indigo-brand: #515ada;
+  --color-deep-indigo: #3730a3;
+  --color-violet-brand: #8b5cf6;
+  --color-lavender: #d8d5ff;
+  --color-dark-bg: #0d1025;
+  --color-blueprint-border: #d9dce8;
+
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --text-primary: #10152e;
+  --text-secondary: #596078;
+  --indigo: #515ada;
+  --deep-indigo: #3730a3;
+  --violet: #8b5cf6;
+  --lavender: #d8d5ff;
+  --dark-bg: #0d1025;
+  --border: #d9dce8;
+  --ease-signature: cubic-bezier(0.22, 1, 0.36, 1);
+  --gradient-primary: linear-gradient(110deg, #3730a3 0%, #515ada 45%, #8650d6 100%);
+  --gradient-decorative: linear-gradient(135deg, #efd5ff 0%, #b7c5ff 50%, #515ada 100%);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  background-color: var(--bg);
+  color: var(--text-primary);
+}
+
+body {
+  overflow-x: clip;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #d8d5ff;
+  color: #10152e;
+}
+
+/* Signature text gradient */
+.text-gradient-signature {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-light {
+  background: linear-gradient(110deg, #e0e7ff 0%, #c4b5fd 50%, #a5b4fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Architectural Blueprint Grid Backgrounds */
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(81, 90, 218, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(81, 90, 218, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.blueprint-grid-fine {
+  background-image:
+    linear-gradient(to right, rgba(81, 90, 218, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(81, 90, 218, 0.04) 1px, transparent 1px),
+    linear-gradient(to right, rgba(16, 21, 46, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 21, 46, 0.03) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+}
+
+.blueprint-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(183, 197, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(183, 197, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.paper-texture {
+  background-color: #faf9f6;
+  background-image:
+    radial-gradient(rgba(16, 21, 46, 0.04) 0.75px, transparent 0.75px),
+    linear-gradient(to right, rgba(81, 90, 218, 0.025) 1px, transparent 1px);
+  background-size: 18px 18px, 64px 64px;
+}
+
+/* Continuous subtle ambient animations (GPU transform/opacity only) */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes float-mid {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes pulse-node {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+}
+
+@keyframes dash-travel {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+@keyframes scroll-indicator {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+@keyframes gradient-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -12px, 0) scale(1.04);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 6.8s ease-in-out infinite;
+}
+
+.animate-float-mid {
+  animation: float-mid 5.6s ease-in-out infinite;
+}
+
+.animate-pulse-node {
+  animation: pulse-node 2.8s ease-in-out infinite;
+}
+
+.animate-dash-travel {
+  animation: dash-travel 2.4s linear infinite;
+}
+
+.animate-scroll-dot {
+  animation: scroll-indicator 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-gradient-drift {
+  animation: gradient-drift 9s ease-in-out infinite;
+}
+
+/* Pause ambient motion when offscreen or user toggles motion off */
+[data-motion="paused"] .animate-float-slow,
+[data-motion="paused"] .animate-float-mid,
+[data-motion="paused"] .animate-pulse-node,
+[data-motion="paused"] .animate-dash-travel,
+[data-motion="paused"] .animate-scroll-dot,
+[data-motion="paused"] .animate-gradient-drift {
+  animation-play-state: paused !important;
+}
+
+.motion-offscreen .animate-float-slow,
+.motion-offscreen .animate-float-mid,
+.motion-offscreen .animate-pulse-node,
+.motion-offscreen .animate-dash-travel,
+.motion-offscreen .animate-scroll-dot,
+.motion-offscreen .animate-gradient-drift {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-slow,
+  .animate-float-mid,
+  .animate-pulse-node,
+  .animate-dash-travel,
+  .animate-scroll-dot,
+  .animate-gradient-drift {
+    animation: none !important;
+  }
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid #515ada;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Mobile performance adjustments */
+@media (max-width: 767px) {
+  .blueprint-grid,
+  .blueprint-grid-fine,
+  .blueprint-grid-dark {
+    background-size: 36px 36px;
+  }
+}
