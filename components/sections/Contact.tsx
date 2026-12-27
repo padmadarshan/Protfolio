@@ -16,7 +16,6 @@ import {
   Send,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/data/portfolio";
-import { ArchitectureStack } from "@/components/animations/ArchitectureStack";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
 
@@ -87,7 +86,7 @@ export function Contact() {
 
       <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-          {/* Left: Heading, Links & Assembled System Visual */}
+          {/* Left: Heading and contact links */}
           <div className="lg:col-span-6">
             <SectionHeading
               index="07"
@@ -191,16 +190,6 @@ export function Contact() {
               <span>{SITE_CONFIG.location}</span>
             </div>
 
-            {/* Final Reassembled Architecture & PD Monogram */}
-            <div className="mt-10 rounded-3xl border border-blueprint-border bg-surface/80 p-6">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-secondary">
-                <span>System Assembled</span>
-                <span className="font-display text-sm font-bold tracking-tight text-navy">
-                  PD<span className="text-indigo-brand">.</span>
-                </span>
-              </div>
-              <ArchitectureStack mode="assembled" className="mt-2" />
-            </div>
           </div>
 
           {/* Right: Validated Mailto Compose Form */}

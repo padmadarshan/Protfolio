@@ -11,7 +11,7 @@ export function ParticlePortrait({ src, alt, className }: { src: string; alt: st
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointer = useRef({ x: -999, y: -999, active: false });
-  const [particleView, setParticleView] = useState(true);
+  const [particleView, setParticleView] = useState(false);
   const [ready, setReady] = useState(false);
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -93,7 +93,7 @@ export function ParticlePortrait({ src, alt, className }: { src: string; alt: st
     }} onPointerLeave={() => { pointer.current.active = false; }}>
     <Image src={src} alt={alt} fill sizes="(max-width: 768px) 90vw, 400px" className={`object-cover object-top transition-opacity duration-500 ${active ? "opacity-0" : "opacity-100"}`} />
     <canvas ref={canvas} aria-hidden="true" className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-500 ${active ? "opacity-100" : "opacity-0"}`} />
-    {!reduced && ready && <button type="button" aria-pressed={particleView} onClick={() => setParticleView(v => !v)}
+    {!reduced && <button type="button" aria-pressed={particleView} onClick={() => setParticleView(v => !v)}
       className="absolute bottom-4 right-4 z-10 min-h-11 rounded-full border border-white/30 bg-navy/85 px-4 text-xs font-medium text-white shadow-lg">
       {particleView ? "View Photo" : "Particle Portrait"}
     </button>}
