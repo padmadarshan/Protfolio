@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+.pd-opening-left { animation: pd-open-left .25s .4s ease-in forwards; }
+.pd-opening-right { animation: pd-open-right .25s .4s ease-in forwards; }
+.pd-opening-mark { animation: pd-open-fade .2s .4s forwards; }
+.pd-opening-stroke { stroke-dasharray: 1; animation: pd-open-draw .4s ease-out both; }
+@keyframes pd-open-left { to { transform: translateX(-100%); } }
+@keyframes pd-open-right { to { transform: translateX(100%); } }
+@keyframes pd-open-fade { to { opacity: 0; } }
+@keyframes pd-open-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+[data-motion="paused"] .pd-opening { display: none; }
+@media (prefers-reduced-motion: reduce) { .pd-opening { display: none; } }
+
 .command-dialog { margin: 12vh auto auto; }
 .command-dialog::backdrop { background: rgb(13 16 37 / 75%); }
 .command-dialog[open] { animation: command-enter 150ms ease-out; }

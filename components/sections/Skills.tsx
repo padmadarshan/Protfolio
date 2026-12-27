@@ -2,7 +2,6 @@ import { ArrowUpRight, Code2 } from "lucide-react";
 import { LEETCODE_TOPICS, SITE_CONFIG } from "@/data/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SkillsGraph } from "@/components/interactive/SkillsGraph";
-import { AlgorithmVisualizer } from "@/components/interactive/AlgorithmVisualizer";
 
 export function Skills() {
   return (
@@ -28,8 +27,8 @@ export function Skills() {
         </div>
 
         {/* Integrated LeetCode Subsection */}
-        <div className="mt-16 grid grid-cols-1 gap-8 border-t border-blueprint-border/80 pt-14 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5">
+        <div className="mt-16 border-t border-blueprint-border/80 pt-14">
+          <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-indigo-brand">
               <Code2 className="h-4 w-4" />
               <span>Problem Solving, in Practice</span>
@@ -75,9 +74,7 @@ export function Skills() {
             </a>
           </div>
 
-          <div className="lg:col-span-7">
-            <AlgorithmVisualizer />
-          </div>
+
         </div>
       </div>
     </section>

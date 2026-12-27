@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { ParticleAgent } from "@/components/ui/particle-agent";
 import { motion, useInView } from "motion/react";
 import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Code2, MapPin } from "lucide-react";
 import { ABOUT_HIGHLIGHTS, SITE_CONFIG } from "@/data/portfolio";
@@ -278,14 +278,9 @@ export function About() {
                   transition: "transform 0.25s ease-out",
                 }}
               >
-                <Image
-                  src={SITE_CONFIG.portraitPath}
-                  alt="Professional portrait of Padma Darshan V, Computer Science student and aspiring Software Developer"
-                  fill
-                  sizes="(max-width: 768px) 90vw, 400px"
-                  className="object-cover object-top"
-                  priority
-                />
+                <ParticleAgent imageSrc={SITE_CONFIG.portraitPath}
+                  alt="Portrait of Padma Darshan V"
+                  className="absolute inset-0 h-full w-full" />
               </motion.div>
 
               <div className="mt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-secondary">

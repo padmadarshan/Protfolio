@@ -9,6 +9,7 @@ import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { Hobbies } from "@/components/sections/Hobbies";
 import { Contact } from "@/components/sections/Contact";
+import { OpeningAnimation } from "@/components/animations/OpeningAnimation";
 
 export default function HomePage() {
   return (
@@ -16,6 +17,7 @@ export default function HomePage() {
       <CustomCursor />
       <SignalPath />
       <Navbar />
+      <OpeningAnimation />
 
       {/* Seven main content sections linked by Architecture Signal Transitions */}
       <About />
